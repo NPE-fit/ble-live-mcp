@@ -29,7 +29,7 @@ Or run it without installing, with [uv](https://docs.astral.sh/uv/):
 uvx --from "git+https://github.com/NPE-fit/ble-live-mcp.git@main" ble-live-mcp
 ```
 
-`main` holds tagged releases (`v0.1.0` is the first); `develop` is the integration branch.
+`main` holds tagged releases; `develop` is the integration branch.
 
 ## Connect your assistant
 
@@ -57,6 +57,14 @@ the client's MCP configuration:
     }
   }
 }
+```
+
+**If the client reports that it cannot start `ble-live-mcp`** (common on Windows, where pip puts
+the command in Python's `Scripts` folder, which is often not on the PATH), start the server through
+Python instead:
+
+```json
+{ "mcpServers": { "ble-live": { "command": "python", "args": ["-m", "ble_live.server"] } } }
 ```
 
 `BLE_LIVE_ROOT` is optional. It points at a checkout of NPE's BLE Live reference design, whose
@@ -116,6 +124,20 @@ docker build -t ble-live-mcp . && docker run -p 8765:8765 -e BLE_LIVE_MCP_TOKEN=
 `--read-only` removes the tools that touch the host's files, serial ports or radios. A bearer
 token is required unless the server binds to localhost. The endpoint is `/mcp` (streamable
 HTTP). Mount a reference design checkout and set `BLE_LIVE_ROOT` to enable `generate_firmware`.
+
+## Requesting a new field definition
+
+Field indexes are a namespace shared by every BLE Live sensor and receiver, so NPE assigns them.
+If the value you need is not in the field tables:
+
+- For a value only your own receiver reads, use the manufacturer-specific range (DFV 60 to 63).
+  No request is needed.
+- For a value any receiver should decode, open a
+  [field request](https://github.com/NPE-fit/ble-live-mcp/issues/new?template=field-definition.yml).
+  NPE reviews it in the issue, assigns the index, and ships it in the next specification revision
+  and package release.
+
+[CONTRIBUTING.md](CONTRIBUTING.md) describes the process and what to send as a pull request.
 
 ## Development
 

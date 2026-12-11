@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: BLE Live protocol specification
+    url: https://cdn.shopify.com/s/files/1/0558/2074/6861/files/ble-live-protocol.pdf
+    about: The published specification. Check the field tables here before requesting a new definition.

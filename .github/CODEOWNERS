@@ -1,0 +1,9 @@
+# The BLE Live registry: field definitions, spec text, receiver quirks, golden frames and the
+# scripts that generate them. A change here changes what every sensor and receiver agrees on,
+# so it needs a review from an owner of the specification.
+/src/ble_live/data/   @sebastian-npe @rdajkg
+/scripts/             @sebastian-npe @rdajkg
+
+# The request process itself.
+/.github/             @sebastian-npe @rdajkg
+/CONTRIBUTING.md      @sebastian-npe @rdajkg
