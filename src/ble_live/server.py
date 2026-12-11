@@ -43,7 +43,12 @@ Start with spec_search or the fields:// resources for definitions, decode_frame 
 decode_capture for data from the air, check_design + plan_rotation + validate_advert when
 designing a sensor, generate_firmware to produce ble_live.c/.h, scaffold_receiver for a
 decoder skeleton in another language. quirks://receivers lists how real receivers deviate
-from the PDF; read it before choosing equipment types or DFD orders."""
+from the PDF; read it before choosing equipment types or DFD orders.
+
+Field indexes are assigned by NPE. If a value the developer needs is not in fields://fitness or
+fields://meta, never invent an index: either use the manufacturer-specific range (DFV 60-63)
+for a value only their own receiver reads, or tell them to request a standard definition at
+https://github.com/NPE-fit/ble-live-mcp/issues/new?template=field-definition.yml"""
 
 mcp = MCPServer(
     "ble-live",
