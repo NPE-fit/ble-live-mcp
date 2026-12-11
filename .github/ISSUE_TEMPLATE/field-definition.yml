@@ -1,0 +1,117 @@
+name: Request a field definition
+description: Propose a new standard BLE Live field (fitness data, meta data or equipment type) for NPE to review.
+title: "Field request: "
+labels: ["field-request"]
+assignees:
+  - sebastian-npe
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Field indexes are a namespace shared by every BLE Live sensor and receiver, so NPE assigns them.
+        This form starts that review. NPE replies here, and an approved field ships in the next
+        revision of the specification and the next release of this package.
+
+        **Check first whether you need a new standard field at all:**
+
+        - **Picking existing fields for your product** needs no request. See `fields://fitness` and
+          `fields://meta`, or run `ble-live spec fields fitness`.
+        - **A private value only your own receiver reads** needs no request. Use the
+          manufacturer-specific range (DFV 60 to 63, DFD 124 to 127).
+        - **A value any receiver should be able to decode** is what this form is for.
+
+        This issue is public. Do not include confidential product details.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Kind of definition
+      options:
+        - Fitness data field (sent in DFV 0 to 7)
+        - Meta data field (sent in DFV 8 to 15)
+        - Equipment type
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Proposed name
+      placeholder: "Stroke Rate"
+    validations:
+      required: true
+  - type: textarea
+    id: meaning
+    attributes:
+      label: What it measures
+      description: Define the value precisely enough that two independent implementations would report the same number.
+      placeholder: "Strokes per minute of a rowing machine, averaged over the last completed stroke."
+    validations:
+      required: true
+  - type: input
+    id: units
+    attributes:
+      label: Units and resolution
+      description: The unit of one least-significant bit. Not needed for an equipment type.
+      placeholder: "1 stroke per minute"
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size on the air
+      description: Advertising packets hold 31 bytes in total, so prefer the smallest type that covers the range.
+      options:
+        - Uint8
+        - Sint8
+        - Uint16
+        - Sint16
+        - Uint32
+        - Array of values to the end of the packet
+        - Not applicable (equipment type)
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: range
+    attributes:
+      label: Range and rollover
+      description: Expected minimum and maximum, and what happens at the top of the range (saturates, or rolls over like a counter).
+      placeholder: "0 to 120, saturates at 255"
+  - type: input
+    id: rate
+    attributes:
+      label: How often the value changes
+      placeholder: "Once per stroke, about every 2 seconds"
+  - type: textarea
+    id: equipment
+    attributes:
+      label: Equipment that would send it
+      placeholder: "Rowers, ski ergometers"
+    validations:
+      required: true
+  - type: textarea
+    id: why-standard
+    attributes:
+      label: Why the manufacturer-specific range does not fit
+      description: Which receivers, other than your own, need to decode this value?
+    validations:
+      required: true
+  - type: textarea
+    id: equivalent
+    attributes:
+      label: Equivalent in another standard
+      description: An ANT+ data page, a Bluetooth GATT characteristic or an FTMS field that carries the same value, if one exists. Matching its units and size makes gateways simpler.
+      placeholder: "FTMS Rower Data, Stroke Rate (uint8, 0.5 stroke per minute)"
+  - type: input
+    id: company
+    attributes:
+      label: Company or product (optional)
+  - type: checkboxes
+    id: acknowledgements
+    attributes:
+      label: Before you submit
+      options:
+        - label: I checked the existing field tables and the manufacturer-specific range.
+          required: true
+        - label: I understand NPE assigns the index and may change the name, units or size during review.
+          required: true
+        - label: I understand NPE maintains the BLE Live specification and may incorporate this proposal into it.
+          required: true

@@ -117,6 +117,20 @@ docker build -t ble-live-mcp . && docker run -p 8765:8765 -e BLE_LIVE_MCP_TOKEN=
 token is required unless the server binds to localhost. The endpoint is `/mcp` (streamable
 HTTP). Mount a reference design checkout and set `BLE_LIVE_ROOT` to enable `generate_firmware`.
 
+## Requesting a new field definition
+
+Field indexes are a namespace shared by every BLE Live sensor and receiver, so NPE assigns them.
+If the value you need is not in the field tables:
+
+- For a value only your own receiver reads, use the manufacturer-specific range (DFV 60 to 63).
+  No request is needed.
+- For a value any receiver should decode, open a
+  [field request](https://github.com/NPE-fit/ble-live-mcp/issues/new?template=field-definition.yml).
+  NPE reviews it in the issue, assigns the index, and ships it in the next specification revision
+  and package release.
+
+[CONTRIBUTING.md](CONTRIBUTING.md) describes the process and what to send as a pull request.
+
 ## Development
 
 ```bash

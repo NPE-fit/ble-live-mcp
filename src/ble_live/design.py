@@ -17,6 +17,10 @@ from .codec import (
 from .config import LiveConfig, Struct
 from .generator import byte_size
 
+FIELD_REQUEST_URL = (
+    "https://github.com/NPE-fit/ble-live-mcp/issues/new?template=field-definition.yml"
+)
+
 # DFD first bytes GatewayKit's beta-DFD heuristic treats as a flag byte when the popcount
 # equals the number of bytes that follow. Recorded from NPEBleFitnessData.m (2026-10-21).
 GATEWAYKIT_FLAG_LIKE = {0x01, 0x03, 0x07, 0x0F, 0x1F, 0x3F, 0x4F, 0x7F, 0xFF}
@@ -106,7 +110,9 @@ def check_design(
                             "warning",
                             "unknown-field",
                             f"{s.name}/{f.name}: index {f.value} is not in the spec's "
-                            f"{category} table",
+                            f"{category} table. NPE assigns indexes: use the "
+                            f"manufacturer-specific range (DFV 60-63) or request a "
+                            f"definition at {FIELD_REQUEST_URL}",
                             where,
                         )
                     )
