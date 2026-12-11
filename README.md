@@ -160,6 +160,8 @@ is the integration branch, work happens on `feature/*` and `bugfix/*` branches.
 
 ## License
 
-To be confirmed by North Pole Engineering, Inc. Until a license file is added, all rights are
-reserved. The BLE Live specification is published separately by NPE; the firmware templates
-that `generate_firmware` needs are part of NPE's reference design and are not included here.
+Copyright 2026 North Pole Engineering, Inc. Licensed under the
+[Apache License, Version 2.0](LICENSE); see also [NOTICE](NOTICE).
+
+The firmware templates that `generate_firmware` needs are part of NPE's BLE Live reference design.
+They are not included here and are not covered by this license.

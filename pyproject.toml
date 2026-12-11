@@ -4,6 +4,8 @@ dynamic = ["version"]
 description = "MCP server and Python library for NPE's BLE Live protocol: spec tables, frame codec, 0xFD crypto, rotation planner, design lints, receiver scaffolds, firmware generator and bench tools"
 readme = "README.md"
 requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "North Pole Engineering, Inc.", email = "npe@npe-inc.com" }]
 keywords = ["ble", "bluetooth", "advertising", "fitness", "mcp", "model-context-protocol", "npe"]
 classifiers = [
@@ -42,7 +44,7 @@ ble-live = "ble_live.cli:main"
 ble-live-mcp = "ble_live.server:main"
 
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [tool.hatch.version]

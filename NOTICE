@@ -1,0 +1,9 @@
+ble-live-mcp
+Copyright 2026 North Pole Engineering, Inc.
+
+This product includes software developed at North Pole Engineering, Inc.
+(https://npe.fit).
+
+The firmware templates of NPE's BLE Live reference design (ble_live_base.c and
+ble_live_base.h), which the generate_firmware tool reads from a separate
+checkout, are not part of this repository and are not covered by this license.

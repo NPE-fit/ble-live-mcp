@@ -49,6 +49,7 @@ verified: the receiver's source, or a capture.
 
 ## License
 
-The repository does not have a license file yet (see the README). Until it does, contributions are
-accepted on the understanding that NPE may use them in this project and in the BLE Live
-specification.
+This project is licensed under the [Apache License, Version 2.0](LICENSE). As that license states
+in its section 5, a contribution you submit for inclusion is licensed under the same terms. Field
+requests are proposals for the BLE Live specification, which NPE maintains and may incorporate
+them into.
