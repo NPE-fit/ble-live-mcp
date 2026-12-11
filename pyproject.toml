@@ -1,6 +1,6 @@
 [project]
 name = "ble-live-mcp"
-version = "0.1.0"
+dynamic = ["version"]
 description = "MCP server and Python library for NPE's BLE Live protocol: spec tables, frame codec, 0xFD crypto, rotation planner, design lints, receiver scaffolds, firmware generator and bench tools"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -44,6 +44,9 @@ ble-live-mcp = "ble_live.server:main"
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/ble_live/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ble_live"]

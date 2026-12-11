@@ -29,7 +29,7 @@ Or run it without installing, with [uv](https://docs.astral.sh/uv/):
 uvx --from "git+https://github.com/NPE-fit/ble-live-mcp.git@main" ble-live-mcp
 ```
 
-`main` holds tagged releases (`v0.1.0` is the first); `develop` is the integration branch.
+`main` holds tagged releases; `develop` is the integration branch.
 
 ## Connect your assistant
 
@@ -57,6 +57,14 @@ the client's MCP configuration:
     }
   }
 }
+```
+
+**If the client reports that it cannot start `ble-live-mcp`** (common on Windows, where pip puts
+the command in Python's `Scripts` folder, which is often not on the PATH), start the server through
+Python instead:
+
+```json
+{ "mcpServers": { "ble-live": { "command": "python", "args": ["-m", "ble_live.server"] } } }
 ```
 
 `BLE_LIVE_ROOT` is optional. It points at a checkout of NPE's BLE Live reference design, whose
