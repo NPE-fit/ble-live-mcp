@@ -125,6 +125,15 @@ docker build -t ble-live-mcp . && docker run -p 8765:8765 -e BLE_LIVE_MCP_TOKEN=
 token is required unless the server binds to localhost. The endpoint is `/mcp` (streamable
 HTTP). Mount a reference design checkout and set `BLE_LIVE_ROOT` to enable `generate_firmware`.
 
+- **Each connection has its own decode sessions.** One caller's learned DFDs and 0xFD keys are
+  never visible to another, whatever session names they use. A connection idle for
+  `--session-idle-timeout` seconds (default 1800) is closed with its sessions, and at most
+  `--max-sessions` connections (default 100) are open at once. Connections live in the
+  process, so run one replica, or route each connection to the same one.
+- **`GET /healthz`** answers without the token, with the package and spec versions, for a load
+  balancer's probes.
+- **Request bodies over 1 MiB** are refused with 413.
+
 ## Requesting a new field definition
 
 Field indexes are a namespace shared by every BLE Live sensor and receiver, so NPE assigns them.

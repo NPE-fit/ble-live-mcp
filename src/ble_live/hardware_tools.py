@@ -7,7 +7,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver import Context, MCPServer
 
 from . import emulator as emu
 from .codec import Decoder
@@ -37,7 +37,7 @@ def _client(port: str) -> emu.EmulatorClient:
     return client
 
 
-def register(mcp: MCPServer, get_decoder: Callable[[str], Decoder]) -> None:
+def register(mcp: MCPServer, get_decoder: Callable[[str, Context | None], Decoder]) -> None:
     @mcp.tool()
     def list_serial_ports() -> dict[str, Any]:
         """Serial ports that may carry the emulator's command channel. A Nordic DK shows as a
@@ -112,9 +112,10 @@ def register(mcp: MCPServer, get_decoder: Callable[[str], Decoder]) -> None:
         session: str = "default",
         interface_ip: str | None = None,
         max_frames: int = 200,
+        ctx: Context | None = None,
     ) -> dict[str, Any]:
         """Capture BLE Live frames from the air for duration_s seconds and decode them into
         the session. source 'gem3' joins a GEM3 gateway's multicast stream (passive;
         interface_ip selects the adapter on a multi-homed host); 'bluetooth' uses this PC's
         adapter via bleak (raw AD types are available on Windows only)."""
-        return _scan_live(source, duration_s, get_decoder(session), interface_ip, max_frames)
+        return _scan_live(source, duration_s, get_decoder(session, ctx), interface_ip, max_frames)
