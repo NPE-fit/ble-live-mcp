@@ -10,9 +10,9 @@ import os
 from pathlib import Path
 from typing import Any
 
-from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver import Context, MCPServer
 
-from . import __version__, crypto, rotation, spec
+from . import __version__, crypto, rotation, sessions, spec
 from .capture import decode_capture as _decode_capture
 from .codec import (
     AdvertLayout,
@@ -36,7 +36,8 @@ from .xlsx import export_xlsx, import_xlsx
 INSTRUCTIONS = """BLE Live is NPE's format for real-time fitness data in BLE advertising packets
 (AD type 0xFE plain, 0xFD encrypted). A device announces which DFV packets it sends (DPI),
 defines each packet's fields (DFD), then sends values (DFV). Decoding a DFV needs its DFD, so
-decode tools keep per-session state: feed DFDs (or a whole capture) before DFVs. For 0xFD
+decode tools keep per-session state: feed DFDs (or a whole capture) before DFVs. On a hosted
+server, sessions belong to your connection and end with it. For 0xFD
 frames give the session the shared private key with set_session_key first.
 
 Start with spec_search or the fields:// resources for definitions, decode_frame /
@@ -56,11 +57,11 @@ mcp = MCPServer(
     version=__version__,
 )
 
-_sessions: dict[str, Decoder] = {}
 
-
-def _decoder(session: str) -> Decoder:
-    return _sessions.setdefault(session, Decoder())
+def _decoder(session: str, ctx: Context | None = None) -> Decoder:
+    """The decode session `session` for this caller (sessions.py: process-wide over stdio, per
+    connection when hosted)."""
+    return sessions.decoder(session, ctx)
 
 
 def repo_root() -> Path | None:
@@ -164,7 +165,9 @@ def list_quirks() -> dict[str, Any]:
 
 
 @mcp.tool()
-def decode_frame(hex: str, session: str = "default", form: str = "auto") -> dict[str, Any]:
+def decode_frame(
+    hex: str, session: str = "default", form: str = "auto", ctx: Context | None = None
+) -> dict[str, Any]:
     """Decode one BLE Live frame.
 
     hex: an AD structure (length, 0xFE/0xFD, data), a whole advertising payload, or structure
@@ -172,7 +175,7 @@ def decode_frame(hex: str, session: str = "default", form: str = "auto") -> dict
     advert, data, data-encrypted. DFVs decode only after their DFD was seen in the same session;
     0xFD frames decrypt only after set_session_key.
     """
-    return _decoder(session).decode_bytes(hex_to_bytes(hex), form).to_dict()
+    return _decoder(session, ctx).decode_bytes(hex_to_bytes(hex), form).to_dict()
 
 
 @mcp.tool()
@@ -182,20 +185,21 @@ def decode_capture(
     format: str = "auto",
     dedupe: bool = True,
     max_frames: int = 200,
+    ctx: Context | None = None,
 ) -> dict[str, Any]:
     """Decode many frames. format: 'auto' (hex lines with an optional leading timestamp in
     seconds or HH:MM:SS, or nRF Connect text with 'Unknown EIR (0xFE): ...'), 'nrf-connect',
     'hex-lines', or 'scan' (any hex dump such as GEM3 datagrams; every 0xFE/0xFD structure found
     in a line is decoded). Returns per-device state, decoded frames and diagnostics (DFV before
     DFD, DFD gaps over 4 s, DPI without DFD)."""
-    return _decode_capture(text, _decoder(session), format, dedupe, max_frames)
+    return _decode_capture(text, _decoder(session, ctx), format, dedupe, max_frames)
 
 
 @mcp.tool()
-def session_state(session: str = "default") -> dict[str, Any]:
+def session_state(session: str = "default", ctx: Context | None = None) -> dict[str, Any]:
     """Per-device DPI, DFDs and last values learned by this decode session, and which devices
     have keys."""
-    dec = _decoder(session)
+    dec = _decoder(session, ctx)
     return {
         "devices": {f"0x{k:08X}": v.to_dict() for k, v in dec.devices.items()},
         "private_key_set": dec.keys.private_key is not None,
@@ -204,9 +208,9 @@ def session_state(session: str = "default") -> dict[str, Any]:
 
 
 @mcp.tool()
-def reset_session(session: str = "default") -> dict[str, Any]:
+def reset_session(session: str = "default", ctx: Context | None = None) -> dict[str, Any]:
     """Forget a decode session's learned DFDs and keys."""
-    _sessions.pop(session, None)
+    sessions.forget(session, ctx)
     return {"session": session, "reset": True}
 
 
@@ -217,12 +221,14 @@ def set_session_key(
     key_hex: str | None = None,
     device_id: int | None = None,
     nonce_hex: str | None = None,
+    ctx: Context | None = None,
 ) -> dict[str, Any]:
     """Give a decode session key material for 0xFD frames: the shared 16-byte private key
     (each device's key is derived from it on first sight), or one device's derived 16-byte key
     with its device_id. nonce_hex overrides the default 01..0C. Keys live only in this server
-    process and are never written anywhere."""
-    dec = _decoder(session)
+    process and are never written anywhere. On a hosted server they belong to this connection
+    alone and are forgotten when it closes."""
+    dec = _decoder(session, ctx)
     if nonce_hex:
         dec.keys.nonce = hex_to_bytes(nonce_hex)
     if private_key_hex:

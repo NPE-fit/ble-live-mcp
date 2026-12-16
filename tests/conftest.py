@@ -6,8 +6,16 @@ from pathlib import Path
 
 import pytest
 
-from ble_live import spec
+from ble_live import sessions, spec
 from ble_live.config import LiveConfig
+
+
+@pytest.fixture(autouse=True)
+def _process_wide_sessions():
+    """Each test starts with no decode sessions and isolation off (an HTTP app turns it on)."""
+    sessions.reset_all()
+    yield
+    sessions.reset_all()
 
 
 @pytest.fixture

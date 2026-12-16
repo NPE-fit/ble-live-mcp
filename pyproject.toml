@@ -20,7 +20,7 @@ classifiers = [
 ]
 dependencies = [
     "openpyxl>=3.1",
-    "mcp>=2.0",
+    "mcp>=2.3",
 ]
 
 [project.optional-dependencies]
