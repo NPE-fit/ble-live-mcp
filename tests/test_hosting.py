@@ -41,15 +41,51 @@ def fresh_server() -> MCPServer:
         """Stand-in for the bench tool."""
         return {"source": source}
 
+    @mcp.tool()
+    def generate_firmware(config: dict) -> dict:
+        """Stand-in for the firmware generator."""
+        return config
+
+    @mcp.tool()
+    def set_session_key(session: str, key_hex: str) -> dict:
+        """Stand-in for a key tool."""
+        return {"session": session}
+
+    @mcp.resource("refdesign://templates/{name}", mime_type="text/x-c")
+    def template(name: str) -> str:
+        """Stand-in for the reference design templates."""
+        return "/* NPE source */"
+
     return mcp
 
 
-def test_read_only_removes_file_and_bench_tools():
+def test_read_only_removes_file_bench_firmware_and_key_tools():
     mcp = fresh_server()
     removed = hosting.make_read_only(mcp)
-    assert set(removed) == {"import_xlsx_file", "scan_live"}
+    assert set(removed) == {
+        "import_xlsx_file",
+        "scan_live",
+        "generate_firmware",
+        "set_session_key",
+        "refdesign://templates/{name}",
+    }
     names = {t.name for t in asyncio.run(mcp.list_tools())}
     assert names == {"add"}
+    assert asyncio.run(mcp.list_resource_templates()) == []
+    with pytest.raises(Exception, match="Unknown resource"):
+        asyncio.run(mcp.read_resource("refdesign://templates/ble_live_base.c"))
+
+
+def test_read_only_list_names_real_tools():
+    """Every name read-only removes exists in the real server, so a rename cannot leave a
+    tool exposed on a hosted instance."""
+    tools = {t.name for t in asyncio.run(server.mcp.list_tools())}
+    assert set(hosting.READ_ONLY_REMOVED) <= tools
+    templates = {t.uri_template for t in asyncio.run(server.mcp.list_resource_templates())}
+    assert set(hosting.READ_ONLY_REMOVED_TEMPLATES) <= templates
+    left = tools - set(hosting.READ_ONLY_REMOVED)
+    assert "generate_firmware" not in left and "derive_key" not in left
+    assert {"decode_frame", "spec_search", "check_design", "scaffold_receiver"} <= left
 
 
 async def _post(app, headers):

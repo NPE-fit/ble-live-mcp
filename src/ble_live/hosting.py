@@ -1,8 +1,16 @@
 """Transports for the server: stdio (default) or streamable HTTP for a hosted instance.
 
 A hosted instance can require a bearer token (`--token` or BLE_LIVE_MCP_TOKEN) and run
-read-only, which removes the tools that touch the server's file system or bench
-(xlsx files, serial ports, live scanning). Everything else is pure computation.
+read-only, which removes:
+
+- the tools that touch the server's file system or bench (xlsx files, serial ports, live
+  scanning);
+- the firmware generator and the reference design templates. They read NPE's private source,
+  which anyone holding the token could then retrieve, so firmware is written on a developer's
+  own machine;
+- the 0xFD key tools, so encryption keys stay on the caller's machine.
+
+Everything left is pure computation on the public specification.
 
 Over HTTP every MCP connection gets its own decode sessions (sessions.py): one caller never
 sees another's learned DFDs or 0xFD keys. A connection idle for `--session-idle-timeout`
@@ -28,7 +36,16 @@ from mcp.server.mcpserver import MCPServer
 from . import __version__, sessions, spec
 from .hardware_tools import HARDWARE_TOOLS
 
-READ_ONLY_REMOVED = ("import_xlsx_file", "export_xlsx_file", *HARDWARE_TOOLS)
+FIRMWARE_TOOLS = ("generate_firmware",)
+KEY_TOOLS = ("set_session_key", "derive_key", "encrypt_payload", "decrypt_payload")
+READ_ONLY_REMOVED = (
+    "import_xlsx_file",
+    "export_xlsx_file",
+    *FIRMWARE_TOOLS,
+    *KEY_TOOLS,
+    *HARDWARE_TOOLS,
+)
+READ_ONLY_REMOVED_TEMPLATES = ("refdesign://templates/{name}",)
 TOKEN_ENV = "BLE_LIVE_MCP_TOKEN"
 HEALTH_PATH = "/healthz"
 MAX_BODY_BYTES = 1 << 20
@@ -37,7 +54,8 @@ MAX_SESSIONS = 100
 
 
 def make_read_only(mcp: MCPServer) -> list[str]:
-    """Remove the tools a hosted, shared instance must not expose. Returns what was removed."""
+    """Remove the tools and resource templates a hosted, shared instance must not expose.
+    Returns what was removed."""
     removed = []
     for name in READ_ONLY_REMOVED:
         try:
@@ -45,6 +63,13 @@ def make_read_only(mcp: MCPServer) -> list[str]:
             removed.append(name)
         except Exception:  # noqa: BLE001 - already absent
             continue
+    # The SDK has no public way to remove a resource template, so drop it from the manager's
+    # table: it is then neither listed nor readable.
+    templates = getattr(getattr(mcp, "_resource_manager", None), "_templates", None)
+    if isinstance(templates, dict):
+        for uri in READ_ONLY_REMOVED_TEMPLATES:
+            if templates.pop(uri, None) is not None:
+                removed.append(uri)
     return removed
 
 
@@ -183,7 +208,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--read-only",
         action="store_true",
-        help="remove tools that touch the server's files, serial ports or radios",
+        help="remove the file, bench, firmware, reference design and 0xFD key tools",
     )
     p.add_argument(
         "--session-idle-timeout",
